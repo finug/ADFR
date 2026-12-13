@@ -6,6 +6,16 @@ The evaluation scripts use the provided trained models without retraining.
 
 ADFR uses a Benign-trained autoencoder to form featurewise residual context. A gate combines this context with current continuous features and learns bounded multipliers around one. It modulates 36 continuous coordinates; 13 numeric-coded coordinates bypass modulation. All 49 inputs receive training-derived preprocessing.
 
+## What you can investigate
+
+Use this package to examine how Benign-reference residual context and per-flow feature reweighting affect the original development comparison. You can:
+
+- Compare ADFR with the identity neural control, raw-context and residual controls, and weighted LightGBM using the supplied trained models.
+- Inspect class recalls and Benign false-positive rates alongside macro-F1, rather than relying on one aggregate score.
+- Check predictions and attack scores against retained reference outputs, and examine the full model's multipliers for the 36 continuous features.
+
+The comparison helps distinguish improvement over a neural control from an advantage over a stronger tabular baseline. The original results and their scope are summarized below.
+
 ## Scope and contents
 
 The bundle contains the original checkpoints for three outer folds: three autoencoders, 21 neural classifiers, and three LightGBM boosters. It also includes preprocessing states, residual normalizers, selected configurations, model-output reference arrays, numerical results, and an inference-only evaluator.
@@ -37,31 +47,70 @@ The evaluator requires this exact CSV SHA-256; reformatted, filtered or reordere
 
 Row positions are zero-based data-row indices, excluding the header. The ordered schema is in `config/benchmark.json`; it contains the 49 evaluated predictors rather than every field in the source CSV.
 
-## Install and evaluate
+## Start here
 
-The reference arrays are stored directly in Git. Standard cloning retrieves every required reference file; no separate reference download is needed. Run `verify_files.py` before evaluation to check the complete payload.
+### 1. Clone the repository
 
-Use Python 3.13. The recorded CUDA environment uses PyTorch 2.11.0+cu128. The following Windows PowerShell commands follow the [official PyTorch installation archive](https://pytorch.org/get-started/previous-versions/) for CUDA 12.8:
+```powershell
+git clone https://github.com/finug/ADFR-Feature-Reweighting.git
+cd ADFR-Feature-Reweighting
+```
+
+Alternatively, use **Code > Download ZIP** and extract the repository before continuing. The reference arrays are stored directly in Git; Git LFS is not required.
+
+### 2. Obtain the source CSV
+
+Follow the [source dataset instructions](#source-dataset) above. The commands below assume that `NF-UNSW-NB15-v3.csv` is beside the repository folder, at `../NF-UNSW-NB15-v3.csv`. Replace that argument if the CSV is stored elsewhere. The source data are not included in this repository.
+
+### 3. Install and verify
+
+Use Python 3.13. The recorded Windows environment uses PyTorch 2.11.0+cu128. These commands follow the [official PyTorch installation archive](https://pytorch.org/get-started/previous-versions/) for CUDA 12.8:
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install torch==2.11.0 --index-url https://download.pytorch.org/whl/cu128
 .\.venv\Scripts\python.exe -m pip install -r requirements-lock.txt
 .\.venv\Scripts\python.exe verify_files.py
-.\.venv\Scripts\python.exe evaluate.py --dataset "/path/to/NF-UNSW-NB15-v3.csv" --output "/path/to/new-evaluation-output" --device cuda
 ```
 
-Replace the example paths with actual paths. On Linux/macOS, the virtual-environment executable is `.venv/bin/python`; execution on those operating systems has not been verified here. The output directory must not already exist. The included reference folder is used automatically; `--reference` can select an explicitly supplied alternative.
+The integrity checker should print `Verified 62 files.` before evaluation. `requirements.txt` lists the direct dependencies; `requirements-lock.txt` records the complete installed package versions used for the isolated environment check.
 
-`requirements.txt` lists the direct dependencies; `requirements-lock.txt` records the complete installed package versions used for the isolated environment check. An alternative reference directory must contain byte-identical copies of the distributed reference files.
+### 4. Run the short check
 
-Evaluation reads the source CSV into memory. A prefix check limits classifier evaluation, while the complete source data and full-fold residual context are still loaded.
+```powershell
+.\.venv\Scripts\python.exe evaluate.py --dataset "../NF-UNSW-NB15-v3.csv" --output "evaluation-output/quick-check" --device cuda --folds 1 --max-rows 8192
+```
 
-For an 8,192-row prefix check of fold 1, add `--folds 1 --max-rows 8192`. This is not a complete benchmark replay. Full-fold residual context is still computed so the shuffled-residual control retains its original donor order.
+This checks all eight configurations on the first 8,192 assessment rows of fold 1. It is a functional check, not the complete benchmark. The entire source CSV and full-fold residual context are still loaded so the shuffled-residual control retains its original donor order; this option does not provide a low-memory mode.
+
+On the recorded Windows/CUDA setup, the successful check produces the following fields in `evaluation-output/quick-check/summary.json`:
+
+| Field | Expected value |
+|---|---|
+| `prediction_and_tolerance_checks_pass` | `true` |
+| `arm_fold_comparisons` | `8` |
+| `prediction_cells_compared` | `65536` |
+| `full_three_fold_coverage` | `false` |
+
+### 5. Run the complete comparison
+
+```powershell
+.\.venv\Scripts\python.exe evaluate.py --dataset "../NF-UNSW-NB15-v3.csv" --output "evaluation-output/full" --device cuda
+```
+
+This evaluates three folds and eight configurations: 24 arm-fold comparisons and 15,138,712 prediction cells. A successful complete run reports `prediction_and_tolerance_checks_pass: true` and `full_three_fold_coverage: true`. `comparisons.json` contains the per-fold configuration results; `runtime.json` records the numerical settings and software versions. The three stored result CSVs provide the original aggregate metrics, class metrics and runtimes.
+
+Each output directory must be new. To run another check, choose a different output path. The included reference folder is used automatically; `--reference` can select a separately supplied directory containing byte-identical reference files. The evaluator rejects a changed source CSV or a mismatched reference file before evaluating the models.
+
+### Tested environment and numerical behaviour
+
+The reference environment is Windows, Python 3.13.9 and an NVIDIA GeForce RTX 4060 Laptop GPU with 8 GiB VRAM. Neural inference uses CUDA; LightGBM runs on CPU. The repository payload is approximately 303 MiB, excluding the Git history, source CSV, Python environment and new evaluation outputs. Full evaluation reads the source CSV into RAM; minimum system requirements have not been established.
 
 Use `--device cpu` for CPU inference. The tested CPU run reproduces categorical predictions and reported metrics, while some residual-only attack scores exceed the fixed tolerance. CUDA is the recorded reference backend. The strict comparison requires exact predictions and continuous-output agreement within absolute 1e-6 plus relative 1e-5. A nonzero exit code denotes a failed joint comparison; `summary.json` distinguishes categorical agreement from numerical-score differences. Tolerances are not adjusted automatically.
 
-The evaluator loads frozen states. It does not estimate preprocessing from assessment data, fit models, select thresholds, or change source data. The residual normalizers and preprocessors were reconstructed from original training partitions and verified through retained-output replay; they are not claimed to be originally serialized training states.
+The Windows commands use `.venv\Scripts\python.exe`. On Linux/macOS, the virtual-environment executable is `.venv/bin/python`; execution on those operating systems has not been verified here. The tested device is a reference configuration, not a guarantee of bitwise equality on every device.
+
+The evaluator loads trained states. It does not estimate preprocessing from assessment data, fit models, select thresholds, or change source data. The residual normalizers and preprocessors were reconstructed from original training partitions and verified through retained-output replay; they are not claimed to be originally serialized training states.
 
 ## Results and interpretation
 
