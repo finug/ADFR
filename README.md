@@ -1,4 +1,4 @@
-# ADFR: benign-reference feature reweighting
+# ADFR
 
 Code, trained models, preprocessing configurations and evaluation scripts for ADFR's **original seed-42 development comparison** in network intrusion detection, by Fifto Nugroho, Hadhrami Ab. Ghani, and Nor Alina Ismail.
 
