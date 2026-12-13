@@ -1,6 +1,6 @@
 # ADFR: benign-reference feature reweighting
 
-Code, trained models, preprocessing configurations, and evaluation scripts for the **original seed-42 development comparison** reported in *Benign-reference feature reweighting for intrusion detection: neural benefits and empirical limits*, by Fifto Nugroho, Hadhrami Ab. Ghani, and Nor Alina Ismail.
+Code, trained models, preprocessing configurations and evaluation scripts for ADFR's **original seed-42 development comparison** in network intrusion detection, by Fifto Nugroho, Hadhrami Ab. Ghani, and Nor Alina Ismail.
 
 The evaluation scripts use the provided trained models without retraining.
 
@@ -49,11 +49,13 @@ Row positions are zero-based data-row indices, excluding the header. The ordered
 
 ## Start here
 
+Release packages are available from [GitHub Releases](https://github.com/finug/ADFR/releases).
+
 ### 1. Clone the repository
 
 ```powershell
-git clone https://github.com/finug/ADFR-Feature-Reweighting.git
-cd ADFR-Feature-Reweighting
+git clone https://github.com/finug/ADFR.git
+cd ADFR
 ```
 
 Alternatively, use **Code > Download ZIP** and extract the repository before continuing. The reference arrays are stored directly in Git; Git LFS is not required.
@@ -120,6 +122,6 @@ Recorded runtimes describe the original experiment, not guaranteed performance o
 
 ## License and citation
 
-The first-party source code, documentation, checkpoint weights and author-produced model outputs are distributed under the [MIT License](LICENSE), copyright 2026 Fifto Nugroho. Cite the accompanying research by all three authors using `CITATION.cff`.
+The first-party source code, documentation, checkpoint weights and author-produced model outputs are distributed under the [MIT License](LICENSE), copyright 2026 Fifto Nugroho. Please cite the ADFR software using the metadata in [`CITATION.cff`](CITATION.cff).
 
 The source dataset and separately installed libraries retain their own terms. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
