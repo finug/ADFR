@@ -1,6 +1,8 @@
 # ADFR: benign-reference feature reweighting
 
-Frozen-model inference for the **original seed-42 development comparison** in *Benign-reference feature reweighting for intrusion detection: neural benefits and empirical limits*, by Fifto Nugroho, Hadhrami Ab. Ghani, and Nor Alina Ismail.
+Code, trained models, preprocessing configurations, and evaluation scripts for the **original seed-42 development comparison** reported in *Benign-reference feature reweighting for intrusion detection: neural benefits and empirical limits*, by Fifto Nugroho, Hadhrami Ab. Ghani, and Nor Alina Ismail.
+
+The evaluation scripts use the provided trained models without retraining.
 
 ADFR uses a Benign-trained autoencoder to form featurewise residual context. A gate combines this context with current continuous features and learns bounded multipliers around one. It modulates 36 continuous coordinates; 13 numeric-coded coordinates bypass modulation. All 49 inputs receive training-derived preprocessing.
 
