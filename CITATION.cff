@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "Please cite the accompanying ADFR manuscript when using these research materials."
+title: "Benign-reference feature reweighting for intrusion detection: neural benefits and empirical limits"
+type: software
+license: MIT
+authors:
+  - family-names: Nugroho
+    given-names: Fifto
+  - family-names: Ab. Ghani
+    given-names: Hadhrami
+  - family-names: Ismail
+    given-names: Nor Alina

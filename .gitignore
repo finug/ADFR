@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.venv/
+.venv-*/
+evaluation-output/
+data/
+raw-cache/
+.env
+.env.*
+*.private.*
+*.pem
+*.key
